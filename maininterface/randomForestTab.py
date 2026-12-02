@@ -34,6 +34,8 @@
 
 
 
+from html import escape as xmlEscape
+
 cfg = __import__(str(__name__).split('.')[0] + '.core.config', fromlist=[''])
 
 class ClassRandomForestTab:
@@ -107,7 +109,7 @@ class ClassRandomForestTab:
 				 </parameters>
 				</node>
 				'''
-				importVector = importVector + xml % (nodeID, refID, vectorList[b])
+				importVector = importVector + xml % (nodeID, refID, xmlEscape(str(vectorList[b])))
 				refID = 'Import-Vector' + str(b)
 			# add random forest
 			xml = '''
@@ -452,12 +454,28 @@ class ClassRandomForestTab:
 				cfg.shutilSCP.copy(cfg.osSCP.path.dirname(classifierPath) + '/' + classifierName + '.class', cl)
 			except:
 				return 'No'
-		d = '"' + cfg.SNAPGPT + '" -q ' + str(cfg.threads) + ' -c ' + str(cfg.RAMValue) + 'M ' + ' -Dsnap.userdir="' + cfg.tmpDir + '" "' + xmlFile + '" -Pinput="' + inputRaster + '" -PtreeCount=' + str(treeCount) + ' -PnumTrainSamples=' + str(numTrainSamples) + ' -PclassifierName="' + str(classifierName) + '" -PloadClassifier=' + str(loadClassifier) + ' -PtrainingVectors="' + str(trainingVectors) + '" -PfeatureBands=' + str(featureBands) + ' -PevaluateClassifier=' + str(evaluateClassifier) + ' -PevaluateFeaturePowerSet=' + str(evaluateFeaturePowerSet) + ' -PminPowerSetSize=' + str(minPowerSetSize) + ' -PmaxPowerSetSize=' + str(maxPowerSetSize) + ' -Poutput="' + outputRaster + '"'
+		d = [
+			cfg.SNAPGPT,
+			'-q', str(cfg.threads),
+			'-c', str(cfg.RAMValue) + 'M',
+			'-Dsnap.userdir=' + cfg.tmpDir,
+			xmlFile,
+			'-Pinput=' + inputRaster,
+			'-PtreeCount=' + str(treeCount),
+			'-PnumTrainSamples=' + str(numTrainSamples),
+			'-PclassifierName=' + str(classifierName),
+			'-PloadClassifier=' + str(loadClassifier),
+			'-PtrainingVectors=' + str(trainingVectors),
+			'-PfeatureBands=' + str(featureBands),
+			'-PevaluateClassifier=' + str(evaluateClassifier),
+			'-PevaluateFeaturePowerSet=' + str(evaluateFeaturePowerSet),
+			'-PminPowerSetSize=' + str(minPowerSetSize),
+			'-PmaxPowerSetSize=' + str(maxPowerSetSize),
+			'-Poutput=' + outputRaster,
+		]
 		outTxt = cfg.tmpDir + '/auxdata/classifiers/RandomForest/' + classifierName + '.txt'
 		# logger
 		cfg.utls.logCondition(str(__name__) + '-' + str(cfg.inspectSCP.stack()[0][3])+ ' ' + cfg.utls.lineOfCode(), ' d: ' + str(d))
-		if cfg.sysSCPNm != 'Windows':
-			d = cfg.shlexSCP.split(d)
 		# logger
 		cfg.utls.logCondition(str(__name__) + '-' + str(cfg.inspectSCP.stack()[0][3])+ ' ' + cfg.utls.lineOfCode(), ' RF d: ' + str(d))
 		tPMD = cfg.utls.createTempRasterPath('txt')
@@ -515,4 +533,3 @@ class ClassRandomForestTab:
 		# logger
 		cfg.utls.logCondition(str(__name__) + '-' + (cfg.inspectSCP.stack()[0][3])+ ' ' + cfg.utls.lineOfCode(), ' classification: ' + str(outputRaster))
 		return outTxt
-	

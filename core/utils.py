@@ -7403,85 +7403,75 @@ class Utils:
 		
 	# raster sieve with GDAL
 	def rasterSieve(self, inputRaster, outputRaster, pixelThreshold, connect = 4, outFormat = 'GTiff', quiet = 'No'):
-		if cfg.sysSCPNm == 'Windows':
-			gD = 'gdal_sieve.bat'
-		else:
-			gD = 'gdal_sieve.py'
-		st = 'No'
-		cfg.utls.getGDALForMac()
-		# copy input to temp to prevent path issue
-		dT = cfg.utls.getTime()
-		tempRaster = cfg.osSCP.path.join(cfg.tmpDir, dT + cfg.osSCP.path.splitext(inputRaster)[1])
-		cfg.shutilSCP.copy(inputRaster, tempRaster)
 		tempOut = cfg.utls.createTempRasterPath('tif')
-		a = cfg.gdalPath + gD + ' -st ' + str(pixelThreshold) + ' -' + str(connect) + ' ' + tempRaster + ' -of '+ outFormat + ' ' + tempOut
-		if cfg.sysSCPNm != 'Windows':
-			a = cfg.shlexSCP.split(a)
-		tPMD = cfg.utls.createTempRasterPath('txt')
-		stF = open(tPMD, 'a')
-		sPL = len(cfg.subprocDictProc)
-		if cfg.sysSCPNm == 'Windows':
-			startupinfo = cfg.subprocessSCP.STARTUPINFO()
-			startupinfo.dwFlags = cfg.subprocessSCP.STARTF_USESHOWWINDOW
-			startupinfo.wShowWindow = cfg.subprocessSCP.SW_HIDE
-			cfg.subprocDictProc['proc_'+ str(sPL)] = cfg.subprocessSCP.Popen(a, shell=False, startupinfo = startupinfo, stdout=stF, stderr=cfg.subprocessSCP.PIPE, stdin = cfg.subprocessSCP.DEVNULL)
-		else:
-			cfg.subprocDictProc['proc_'+ str(sPL)] = cfg.subprocessSCP.Popen(a, shell=False, stdout=stF, stderr=cfg.subprocessSCP.PIPE)
-		while True:
-			line = ''
-			with open(tPMD, 'r') as rStF:
-				for line in rStF:
-					pass
-			poll = cfg.subprocDictProc['proc_'+ str(sPL)].poll()
-			if poll != None:
-				break
-			else:
+		inputDataset = None
+		outputDataset = None
+		sourceBand = None
+		maskBand = None
+		destinationBand = None
+		try:
+			inputDataset = cfg.gdalSCP.Open(inputRaster, cfg.gdalSCP.GA_ReadOnly)
+			if inputDataset is None:
+				raise RuntimeError('GDAL could not open the input raster')
+			sourceBand = inputDataset.GetRasterBand(1)
+			if sourceBand is None:
+				raise RuntimeError('The input raster has no first band')
+			driver = cfg.gdalSCP.GetDriverByName(outFormat)
+			if driver is None:
+				raise RuntimeError('GDAL output driver is unavailable: ' + str(outFormat))
+			outputDataset = driver.CreateCopy(tempOut, inputDataset, strict=0)
+			if outputDataset is None:
+				raise RuntimeError('GDAL could not create the temporary output raster')
+			destinationBand = outputDataset.GetRasterBand(1)
+			maskBand = sourceBand.GetMaskBand()
+
+			def reportProgress(complete, message, callbackData):
+				if cfg.actionCheck != 'Yes':
+					return 0
 				try:
-					progress = int(line.split('...')[-1].strip('.'))
-					try:
-						dots = dots + '.'
-						if len(dots) > 3:
-							dots = ''
-					except:
-						dots = ''
-					cfg.uiUtls.updateBar(progress, cfg.QtWidgetsSCP.QApplication.translate('semiautomaticclassificationplugin', 'Sieve') + dots)
-				except:
-					int(0)
-			cfg.QtWidgetsSCP.QApplication.instance().processEvents()
+					cfg.uiUtls.updateBar(int(complete * 100), cfg.QtWidgetsSCP.QApplication.translate('semiautomaticclassificationplugin', 'Sieve'))
+					cfg.QtWidgetsSCP.QApplication.instance().processEvents()
+				except Exception as err:
+					cfg.utls.logCondition(str(__name__) + '-' + str(cfg.inspectSCP.stack()[0][3]) + ' ' + cfg.utls.lineOfCode(), 'WARNING updating sieve progress: ' + str(err))
+				return 1
+
+			result = cfg.gdalSCP.SieveFilter(
+				sourceBand,
+				maskBand,
+				destinationBand,
+				int(pixelThreshold),
+				int(connect),
+				callback=reportProgress,
+			)
+			outputDataset.FlushCache()
+			if result != cfg.gdalSCP.CE_None:
+				raise RuntimeError('GDAL sieve processing failed')
 			if cfg.actionCheck != 'Yes':
-				break
-			cfg.timeSCP.sleep(1)
-		stF.close()
-		try:
-			# get error
-			out, err = cfg.subprocDictProc['proc_'+ str(sPL)].communicate()
-			if len(err) > 0:
-				st = 'Yes'
-				if quiet == 'No': 
-					cfg.mx.msgErr45()
-				# logger
-				cfg.utls.logCondition(str(__name__) + '-' + str(cfg.inspectSCP.stack()[0][3])+ ' ' + cfg.utls.lineOfCode(), " GDAL error: " + str(err) )
-				return 'No'
-		# in case of errors
-		except Exception as err:
-			# logger
-			cfg.utls.logCondition(str(__name__) + '-' + (cfg.inspectSCP.stack()[0][3])+ ' ' + cfg.utls.lineOfCode(), ' ERROR exception: ' + str(err))
-			return 'No'
-		# copy output
-		try:
+				raise RuntimeError('Sieve processing was cancelled')
+			sourceBand = None
+			maskBand = None
+			destinationBand = None
+			outputDataset = None
+			inputDataset = None
 			cfg.shutilSCP.move(tempOut, outputRaster)
+			cfg.utls.logCondition(str(__name__) + '-' + str(cfg.inspectSCP.stack()[0][3]) + ' ' + cfg.utls.lineOfCode(), 'sieve: ' + str(outputRaster))
+			return 'Yes'
 		except Exception as err:
-			# logger
-			cfg.utls.logCondition(str(__name__) + '-' + (cfg.inspectSCP.stack()[0][3])+ ' ' + cfg.utls.lineOfCode(), ' ERROR exception: ' + str(err))
+			if quiet == 'No':
+				cfg.mx.msgErr45()
+			cfg.utls.logCondition(str(__name__) + '-' + str(cfg.inspectSCP.stack()[0][3]) + ' ' + cfg.utls.lineOfCode(), 'ERROR sieve: ' + str(err))
 			return 'No'
-		# remove temp layers
-		try:
-			cfg.osSCP.remove(tempRaster)
-		except:
-			int(0)
-		# logger
-		cfg.utls.logCondition(str(__name__) + "-" + (cfg.inspectSCP.stack()[0][3])+ " " + cfg.utls.lineOfCode(), "sieve: " + str(outputRaster))
-		return st
+		finally:
+			sourceBand = None
+			maskBand = None
+			destinationBand = None
+			outputDataset = None
+			inputDataset = None
+			try:
+				if cfg.osSCP.path.exists(tempOut):
+					cfg.osSCP.remove(tempOut)
+			except OSError as err:
+				cfg.utls.logCondition(str(__name__) + '-' + str(cfg.inspectSCP.stack()[0][3]) + ' ' + cfg.utls.lineOfCode(), 'WARNING removing temporary sieve raster: ' + str(err))
 	
 	# build band overviews
 	def buildOverviewsBandSet(self, directory = 'Yes', quiet = 'No', bandSetNumber = None):
@@ -9586,7 +9576,7 @@ class Utils:
 					s = cfg.smtplibSCP.SMTP(cfg.SMTPServer, 587)
 					c = cfg.sslSCP.create_default_context()
 					s.starttls(context = c)
-					s.login(cfg.SMTPUser, cfg.SMTPPassword)
+					s.login(cfg.SMTPUser, cfg.SMTPAuth)
 					tolist = cfg.SMTPtoEmails.split(',')
 					if subject is None:
 						subject = cfg.QtWidgetsSCP.QApplication.translate('semiautomaticclassificationplugin', 'SCP: completed process')
@@ -9789,23 +9779,23 @@ class Utils:
 		try:
 			if cfg.sysSCP64bit == 'Yes':
 				if cfg.sysSCPNm == 'Windows':
-					class GlobalMemoryStatus(cfg.ctypesSCP.Structure):
-						_fields_ = [('length', cfg.ctypesSCP.c_ulong),
-							('memoryLoad', cfg.ctypesSCP.c_ulong),
-							('totalRam', cfg.ctypesSCP.c_ulong),
-							('availPhys', cfg.ctypesSCP.c_ulonglong),
-							('totalPageFile', cfg.ctypesSCP.c_ulonglong),
-							('availPageFile', cfg.ctypesSCP.c_ulonglong),
-							('totalVirt', cfg.ctypesSCP.c_ulonglong),
-							('availVirt', cfg.ctypesSCP.c_ulonglong),
-							('availExVirt', cfg.ctypesSCP.c_ulonglong),
-							]
-					
-					GMS = GlobalMemoryStatus()
-					cfg.ctypesSCP.windll.kernel32.GlobalMemoryStatus(cfg.ctypesSCP.byref(GMS))
-					tRam = GMS.totalRam
-					ram = int((tRam / 1048576) / 2)
-					cfg.ui.RAM_spinBox.setValue(ram)
+					class MemoryStatusEx(cfg.ctypesSCP.Structure):
+						_fields_ = [
+							('dwLength', cfg.ctypesSCP.c_ulong),
+							('dwMemoryLoad', cfg.ctypesSCP.c_ulong),
+							('ullTotalPhys', cfg.ctypesSCP.c_ulonglong),
+							('ullAvailPhys', cfg.ctypesSCP.c_ulonglong),
+							('ullTotalPageFile', cfg.ctypesSCP.c_ulonglong),
+							('ullAvailPageFile', cfg.ctypesSCP.c_ulonglong),
+							('ullTotalVirtual', cfg.ctypesSCP.c_ulonglong),
+							('ullAvailVirtual', cfg.ctypesSCP.c_ulonglong),
+							('ullAvailExtendedVirtual', cfg.ctypesSCP.c_ulonglong),
+						]
+					status = MemoryStatusEx()
+					status.dwLength = cfg.ctypesSCP.sizeof(MemoryStatusEx)
+					if cfg.ctypesSCP.windll.kernel32.GlobalMemoryStatusEx(cfg.ctypesSCP.byref(status)):
+						ram = int((status.ullTotalPhys / 1048576) / 2)
+						cfg.ui.RAM_spinBox.setValue(ram)
 				elif cfg.sysSCPNm == 'Darwin':
 					cfg.ui.RAM_spinBox.setValue(1024)
 				else:

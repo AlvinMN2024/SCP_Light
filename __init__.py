@@ -42,7 +42,7 @@ def description():
 
 
 def version():
-    return '1.0.7 (based on SCP 7.10.11)'
+    return '1.0.11 (based on SCP 7.10.11)'
 
 
 def icon():
@@ -50,13 +50,13 @@ def icon():
 
 
 def qgisMinimumVersion():
-    return '4.0'
+    return '4.2'
 
 def author():
-    return 'Luca Congedo'
+    return 'Luca Congedo (original SCP 7.10.11); Alvin M. Natividad (SCP-Light maintainer)'
 
 def email():
-    return 'ing.congedoluca@gmail.com'
+    return 'alvinmn2022@gmail.com'
 
 def category():
     return 'Raster'

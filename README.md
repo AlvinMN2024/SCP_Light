@@ -1,12 +1,12 @@
-# SCP-Light 1.0.10
+# SCP-Light 1.0.11
 
-SCP-Light is an early QGIS 4 and Qt 6 port based on the official Semi-Automatic Classification Plugin 7.10.11 release by Luca Congedo. It is an independent trial fork and is not an official SCP release.
+SCP-Light is an independent QGIS 4 and Qt 6 compatibility port of the official Semi-Automatic Classification Plugin 7.10.11 release by Luca Congedo. SCP-Light is maintained by Alvin M. Natividad and is not an official SCP release.
 
 ## Install in QGIS 4
 
 1. Open **Plugins → Manage and Install Plugins…**.
 2. Choose **Install from ZIP**.
-3. Select `SCP_Light_v1.0.10.zip` and install **SCP-Light**.
+3. Select `SCP_Light_v1.0.11.zip` and install **SCP-Light**.
 4. Enable it from the Installed plugins list if QGIS does not enable it automatically.
 
 ## Sentinel downloads through Copernicus Data Space
@@ -27,10 +27,10 @@ Version 0.2.1 skips the cloud-cover filter when the maximum is 100% and includes
 
 Versions 0.1.1–0.1.6 addressed Qt 6 and Python 3.14 compatibility issues encountered during startup. SCP-Light does not use Remotior Sensus. Some legacy tools may need more QGIS 4 fixes, and some optional workflows may require ESA SNAP.
 
-Version 1.0.10 declares a QGIS compatibility range of 4.2.0–4.99.0 for the QGIS 4.x line. Testing to date has been performed on QGIS 4.2.3; please validate workflows on later QGIS releases. Version 1.0.9 replaces the XML escaping import flagged by Bandit with Python's standard-library HTML escaping and logs sieve progress and temporary-file cleanup errors instead of silently ignoring them. Version 1.0.8 uses GDAL's Python SieveFilter API instead of launching a GDAL batch script, uses the extended Windows RAM API, escapes SNAP vector paths in generated XML, and passes SNAP GPT arguments as a list to handle paths containing spaces. At that release, the declared QGIS range was 4.2.x, matching the QGIS 4.2.3 validation baseline.
+Version 1.0.11 fixes raster-calculator expressions that use the legacy `cfg.np` syntax. Version 1.0.10 declares a QGIS compatibility range of 4.2.0–4.99.0 for the QGIS 4.x line. Testing to date has been performed on QGIS 4.2.3; please validate workflows on later QGIS releases. Version 1.0.9 replaces the XML escaping import flagged by Bandit with Python's standard-library HTML escaping and logs sieve progress and temporary-file cleanup errors instead of silently ignoring them. Version 1.0.8 uses GDAL's Python SieveFilter API instead of launching a GDAL batch script, uses the extended Windows RAM API, escapes SNAP vector paths in generated XML, and passes SNAP GPT arguments as a list to handle paths containing spaces. At that release, the declared QGIS range was 4.2.x, matching the QGIS 4.2.3 validation baseline.
 
 Version 1.0.7 renames the stored SMTP credential key to avoid the QGIS plugin repository's false-positive secret finding. If you use SMTP notifications and had saved its password in an earlier version, enter it again once in Settings.
 
 ## Source and license
 
-The starting point was SCP 7.10.11, available from the [QGIS Plugin Repository](https://plugins.qgis.org/plugins/SemiAutomaticClassificationPlugin/version/7.10.11/). Original copyright belongs to Luca Congedo. This derivative remains under GNU GPL version 3; see `COPYING.txt`.
+The starting point was SCP 7.10.11, available from the [QGIS Plugin Repository](https://plugins.qgis.org/plugins/SemiAutomaticClassificationPlugin/version/7.10.11/). Luca Congedo is the original SCP author and copyright holder; Alvin M. Natividad maintains the SCP-Light compatibility port. This derivative remains under GNU GPL version 3; see `COPYING.txt`.

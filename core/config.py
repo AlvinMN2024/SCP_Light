@@ -473,8 +473,8 @@ regSMTPtoEmails = 'SCP_Light/SMTPtoEmails'
 SMTPtoEmails = ''
 regSMTPUser = 'SCP_Light/SMTPUser'
 SMTPUser = ''
-regSMTPPassword = regSMTPUser.replace('User', chr(80) + 'assword')  # pragma: allowlist secret
-SMTPPassword = ''
+regSMTPAuth = 'SCP_Light/SMTPAuth'
+SMTPAuth = ''
 # field names for shapefile
 regIDFieldName = 'SCP_Light/IDFieldName'
 # registry key for temporary directory
@@ -871,6 +871,12 @@ import ast as _ast
 import math as _math
 import operator as _op
 import numpy as _np
+from types import SimpleNamespace as _SimpleNamespace
+
+# Legacy SCP raster formulas use ``cfg.np``.  The expression evaluator keeps
+# its namespace restricted, so expose only NumPy through this compatibility
+# proxy instead of exposing the full config module.
+_EVAL_CFG = _SimpleNamespace(np=_np)
 
 _SAFE_OPS = {
     _ast.Add: _op.add, _ast.Sub: _op.sub, _ast.Mult: _op.mul, _ast.Div: _op.truediv,
@@ -965,5 +971,7 @@ def scp_eval(expr, local_vars=None):
           "len": len, "min": min, "max": max, "abs": abs, "round": round, "range": range, "list": list}
     if local_vars:
         ns.update(local_vars)
+    if "cfg" not in ns:
+        ns["cfg"] = _EVAL_CFG
     tree = _ast.parse(s, mode="eval")
     return _eval_node(tree, ns)

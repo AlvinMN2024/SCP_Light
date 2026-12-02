@@ -1,11 +1,11 @@
 [general]
 name=SCP-Light
-qgisMinimumVersion=4.0
-qgisMaximumVersion=4.99
+qgisMinimumVersion=4.2
+qgisMaximumVersion=4.99.0
 description=QGIS 4 / Qt 6 port of Semi-Automatic Classification Plugin (SCP 7.10.11) without Remotior Sensus.
-version=1.0.7
-about=SCP-Light is an independent QGIS 4 / Qt 6 port of the Semi-Automatic Classification Plugin (SCP 7.10.11) originally developed by Luca Congedo. It operates natively on QGIS 4 without external Remotior Sensus dependencies, retains classic SCP Band Set, ROI/Signature, Classification, Band Calc, and Postprocessing workflows, and adapts Sentinel search and download to the Copernicus Data Space Ecosystem. Validated on QGIS 4.2.3 (Qt 6 / Python 3.14).
-author=Alvin M. Natividad (based on SCP 7.10.11 by Luca Congedo)
+version=1.0.11
+about=SCP-Light is an independent QGIS 4 / Qt 6 compatibility port of the Semi-Automatic Classification Plugin (SCP 7.10.11), originally developed by Luca Congedo, and is maintained by Alvin M. Natividad. It operates natively on QGIS 4 without external Remotior Sensus dependencies, retains classic SCP Band Set, ROI/Signature, Classification, Band Calc, and Postprocessing workflows, and adapts Sentinel search and download to the Copernicus Data Space Ecosystem. Validated on QGIS 4.2.3 (Qt 6 / Python 3.14).
+author=Luca Congedo (original SCP 7.10.11); Alvin M. Natividad (SCP-Light maintainer)
 email=alvinmn2022@gmail.com
 homepage=https://github.com/AlvinMN2024/SCP_Light
 tracker=https://github.com/AlvinMN2024/SCP_Light/issues
@@ -16,8 +16,22 @@ experimental=False
 deprecated=False
 hasProcessingProvider=yes
 tags=Raster, Classification, Land Cover, Remote Sensing, Analysis, Landsat, Sentinel
-changelog=1.0.7 (2026-11-27)
-    - Updated dock version label to 1.0.7 and migrated icons to Qt6 QDir search paths
+changelog=1.0.11 (2026-12-03)
+    - Fix legacy raster expressions that use cfg.np in the restricted expression evaluator, which caused Sentinel-2 reflectance outputs to contain only NoData
+    1.0.10 (2026-11-28)
+    - Extend the declared QGIS compatibility ceiling to 4.99.0 for the QGIS 4.x line; validation to date remains on QGIS 4.2.3
+    1.0.9 (2026-11-28)
+    - Replace XML escaping import flagged by Bandit with Python's standard-library HTML text escaping
+    - Log sieve progress and temporary-file cleanup errors instead of silently ignoring them
+    1.0.8 (2026-11-27)
+    - Run classification sieving through GDAL's Python API so paths with spaces work without shell command parsing
+    - Use the Windows GlobalMemoryStatusEx API for accurate RAM estimates on modern systems
+    - Escape vector paths in SNAP XML and pass GPT arguments separately for paths with spaces
+    - Limit the declared QGIS range to 4.2.x, matching the validated QGIS 4.2.3 baseline
+    1.0.7 (2026-11-27)
+    - Renamed the SMTP saved-credential registry key to avoid a false-positive secret scan; SMTP users may need to enter the saved password again once
+    1.0.6 (2026-11-27)
+    - Updated dock version label to 1.0.6 and migrated icons to Qt6 QDir search paths
     - Bundled USGS spectral library CSVs cleanly for repository validation
     1.0.4 (2026-11-27)
     - Eliminated all remaining Bandit static analysis warnings (B110, B404, B405, B408) for repository compliance

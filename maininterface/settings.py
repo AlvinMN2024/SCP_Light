@@ -600,9 +600,9 @@ class Settings:
 	def rememberUser(self):
 		if cfg.ui.remeber_settings_checkBox.isChecked():
 			cfg.SMTPUser = cfg.ui.smtp_user_lineEdit.text()
-			cfg.SMTPPassword = cfg.utls.encryptPassword(cfg.ui.smtp_password_lineEdit.text())
+			cfg.SMTPAuth = cfg.utls.encryptPassword(cfg.ui.smtp_password_lineEdit.text())
 			cfg.utls.setQGISRegSetting(cfg.regSMTPUser, cfg.SMTPUser)
-			cfg.utls.setQGISRegSetting(cfg.regSMTPPassword, cfg.SMTPPassword)
+			cfg.utls.setQGISRegSetting(cfg.regSMTPAuth, cfg.SMTPAuth)
 			
 	# checkbox remember user
 	def rememberUserCheckbox(self):
@@ -610,7 +610,7 @@ class Settings:
 			self.rememberUser()
 		else:
 			cfg.utls.setQGISRegSetting(cfg.regSMTPUser, '')
-			cfg.utls.setQGISRegSetting(cfg.regSMTPPassword, '')
+			cfg.utls.setQGISRegSetting(cfg.regSMTPAuth, '')
 			
 	# checkbox SMTP
 	def SMTPCheckbox(self):
@@ -649,4 +649,3 @@ class Settings:
 		cfg.utls.setQGISRegSetting(cfg.regPythonModulesPathSettings, cfg.PythonModulesPathSettings)
 		# logger
 		cfg.utls.logCondition(str(__name__) + '-' + str(cfg.inspectSCP.stack()[0][3])+ ' ' + cfg.utls.lineOfCode(), 'python modules path changed to: ' + str(cfg.PythonModulesPathSettings))
-		

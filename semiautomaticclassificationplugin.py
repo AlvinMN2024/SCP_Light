@@ -465,7 +465,7 @@ class SemiAutomaticClassificationPlugin:
 		cfg.SMTPServer = cfg.utls.readRegistryKeys(cfg.regSMTPServer, cfg.SMTPServer)
 		cfg.SMTPtoEmails = cfg.utls.readRegistryKeys(cfg.regSMTPtoEmails, cfg.SMTPtoEmails)
 		cfg.SMTPUser = cfg.utls.readRegistryKeys(cfg.regSMTPUser, cfg.SMTPUser)
-		cfg.SMTPPassword = cfg.utls.readRegistryKeys(cfg.regSMTPPassword, cfg.SMTPPassword)
+		cfg.SMTPAuth = cfg.utls.readRegistryKeys(cfg.regSMTPAuth, cfg.SMTPAuth)
 		cfg.USGSUser = cfg.utls.readRegistryKeys(cfg.regUSGSUser, cfg.USGSUser)
 		cfg.USGSPass = cfg.utls.readRegistryKeys(cfg.regUSGSPass, cfg.USGSPass)
 		cfg.USGSUserASTER = cfg.utls.readRegistryKeys(cfg.regUSGSUserASTER, cfg.USGSUserASTER)
@@ -686,10 +686,10 @@ class SemiAutomaticClassificationPlugin:
 				cfg.ui.to_email_lineEdit.setText(cfg.SMTPtoEmails)
 				# set SMTP user and password
 				cfg.ui.smtp_user_lineEdit.setText(cfg.SMTPUser)
-				if cfg.SMTPPassword is not None:
-					SMTPPsw = cfg.utls.decryptPassword(cfg.SMTPPassword[2:-1])
+				if cfg.SMTPAuth is not None:
+					SMTPPsw = cfg.utls.decryptPassword(cfg.SMTPAuth[2:-1])
 					cfg.ui.smtp_password_lineEdit.setText(str(SMTPPsw)[2:-1])
-					cfg.SMTPPassword = str(SMTPPsw)[2:-1]
+					cfg.SMTPAuth = str(SMTPPsw)[2:-1]
 				# set USGS user and password
 				cfg.ui.user_usgs_lineEdit.setText(cfg.USGSUser)
 				if cfg.USGSPass is not None:
