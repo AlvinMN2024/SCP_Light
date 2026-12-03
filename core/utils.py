@@ -1637,7 +1637,7 @@ class Utils:
 				int(0)
 			rStatStr = str(rStat)
 			rStatStr = rStatStr.replace('nan', '0')
-			rStat = cfg.scp_eval(rStatStr, {"__builtins__": __builtins__, "np": cfg.np, "cfg": cfg}, locals())
+			rStat = cfg.scp_eval(rStatStr, locals())
 			ROIArray.append(ar)
 			cfg.tblOut['BAND_' + str(b+1)] = rStat
 			cfg.tblOut['WAVELENGTH_' + str(b + 1)] = cfg.bandSetsList[bandSetNumber][4][b]

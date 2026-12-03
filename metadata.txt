@@ -3,7 +3,7 @@ name=SCP-Light
 qgisMinimumVersion=4.2
 qgisMaximumVersion=4.99.0
 description=QGIS 4 / Qt 6 port of Semi-Automatic Classification Plugin (SCP 7.10.11) without Remotior Sensus.
-version=1.0.11
+version=1.0.12
 about=SCP-Light is an independent QGIS 4 / Qt 6 compatibility port of the Semi-Automatic Classification Plugin (SCP 7.10.11), originally developed by Luca Congedo, and is maintained by Alvin M. Natividad. It operates natively on QGIS 4 without external Remotior Sensus dependencies, retains classic SCP Band Set, ROI/Signature, Classification, Band Calc, and Postprocessing workflows, and adapts Sentinel search and download to the Copernicus Data Space Ecosystem. Validated on QGIS 4.2.3 (Qt 6 / Python 3.14).
 author=Luca Congedo (original SCP 7.10.11); Alvin M. Natividad (SCP-Light maintainer)
 email=alvinmn2022@gmail.com
@@ -16,7 +16,9 @@ experimental=False
 deprecated=False
 hasProcessingProvider=yes
 tags=Raster, Classification, Land Cover, Remote Sensing, Analysis, Landsat, Sentinel
-changelog=1.0.11 (2026-12-03)
+changelog=1.0.12 (2026-12-03)
+    - Fix the ROI signature calculation call to match scp_eval's two-argument interface, preventing an error while saving training ROIs
+    1.0.11 (2026-12-03)
     - Fix legacy raster expressions that use cfg.np in the restricted expression evaluator, which caused Sentinel-2 reflectance outputs to contain only NoData
     1.0.10 (2026-11-28)
     - Extend the declared QGIS compatibility ceiling to 4.99.0 for the QGIS 4.x line; validation to date remains on QGIS 4.2.3
